@@ -1,110 +1,124 @@
 
 import streamlit as st
+import numpy as np
+import pandas as pd
+
+from PIL import Image
 
 
-def show_classification():
+def show_classification(predict, models, class_names):
 
     # HEADER
     st.markdown("""
         <div style="
-            background: linear-gradient(120deg, #173F2A, #367A4D);
+            background: linear-gradient(120deg, #064E3B, #28764E);
             padding: 28px;
             border-radius: 18px;
-            color: white;
             margin-bottom: 25px;
         ">
-            <h1 style="color: white; margin: 0;">
+            <h1 style="color:white; margin:0;">
                 🔍 Disease Classification
             </h1>
-            <p style="color: #E1F0E3; margin-top: 10px;">
+            <p style="color:#E1F0E3; margin-top:10px;">
                 Identify rice leaf diseases using Deep Learning
             </p>
         </div>
     """, unsafe_allow_html=True)
 
-    # INTRODUCTION
-    st.subheader("Rice Leaf Image Analysis")
+    # CLASSIFICATION SETTINGS
+    st.subheader("⚙️ Classification Settings")
 
-    st.write("""
-        Unggah gambar daun padi untuk memulai proses klasifikasi.
-        Sistem ini menggunakan dua model Deep Learning,
-        yaitu CNN dan MobileNetV2.
-    """)
+    model_choice = st.selectbox(
+        "Select Deep Learning Model",
+        ["CNN", "MobileNetV2"],
+        key="classification_model"
+    )
 
-    st.divider()
-
-    # UPLOAD SECTION
+    # SINGLE UPLOADER
     st.subheader("📤 Upload Rice Leaf Image")
 
     uploaded_file = st.file_uploader(
         "Pilih gambar daun padi",
         type=["jpg", "jpeg", "png"],
-        help="Format gambar yang didukung: JPG, JPEG, dan PNG."
+        key="classification_upload",
+        help="Format gambar: JPG, JPEG, PNG"
     )
 
     if uploaded_file is not None:
 
-        st.success("Gambar berhasil diunggah!")
+        image = Image.open(uploaded_file).convert("RGB")
 
-        col1, col2 = st.columns([1.2, 1])
+        col1, col2 = st.columns([1, 1])
 
+        # LEFT: IMAGE PREVIEW
         with col1:
+            st.markdown("### 🖼️ Uploaded Image")
+
             st.image(
-                uploaded_file,
-                caption="Uploaded Rice Leaf Image",
+                image,
+                caption="Rice Leaf Image",
                 use_container_width=True
             )
 
+            st.caption(f"File: {uploaded_file.name}")
+
+        # RIGHT: PREDICTION RESULT
         with col2:
-            st.markdown("""
-                <div style="
-                    background: #E7F1E8;
-                    padding: 20px;
-                    border-radius: 14px;
-                    margin-top: 10px;
-                ">
-                    <h3 style="color: #245B38;">
-                        Image Information
-                    </h3>
-                    <p style="color: #526456;">
-                        Your image is ready for classification.
-                    </p>
-                </div>
-            """, unsafe_allow_html=True)
+            st.markdown("### 🔬 Prediction Result")
 
-            st.write("**File name:**", uploaded_file.name)
-            st.write("**File type:**", uploaded_file.type)
+            try:
+                with st.spinner("Analyzing rice leaf image..."):
 
-        st.divider()
+                    label, probabilities = predict(
+                        image,
+                        model_choice,
+                        models
+                    )
 
-        st.info(
-            "Tahap berikutnya adalah menghubungkan tampilan ini "
-            "dengan fungsi prediksi CNN dan MobileNetV2."
-        )
+                probabilities = np.asarray(
+                    probabilities
+                ).reshape(-1)
+
+                confidence = float(
+                    np.max(probabilities)
+                ) * 100
+
+                st.success("Classification completed!")
+
+                st.markdown(
+                    f"**Predicted Disease: {label}**"
+                )
+
+                st.metric(
+                    "Confidence Score",
+                    f"{confidence:.2f}%"
+                )
+
+                probability_df = pd.DataFrame({
+                    "Disease": class_names,
+                    "Probability (%)": probabilities * 100
+                })
+
+                st.markdown("#### Class Probabilities")
+
+                st.bar_chart(
+                    probability_df.set_index("Disease")
+                )
+
+            except Exception as e:
+                st.error("Prediction failed.")
+                st.exception(e)
 
     else:
-        st.markdown("""
-            <div style="
-                background: white;
-                padding: 35px;
-                border: 2px dashed #A8C8AC;
-                border-radius: 15px;
-                text-align: center;
-            ">
-                <h2 style="color: #245B38;">🌿</h2>
-                <h3 style="color: #245B38;">
-                    Upload Your Rice Leaf Image
-                </h3>
-                <p style="color: #718273;">
-                    Select an image to begin disease classification.
-                </p>
-            </div>
-        """, unsafe_allow_html=True)
+        st.info(
+            "🌿 Upload a rice leaf image to see the "
+            "image preview and prediction result."
+        )
 
     st.divider()
 
-    # INFORMATION
-    st.subheader("Available Disease Classes")
+    # DISEASE CLASSES
+    st.subheader("🌱 Available Disease Classes")
 
     col1, col2, col3 = st.columns(3)
 
@@ -122,15 +136,14 @@ def show_classification():
 
     st.markdown("""
         <div style="
-            background: #E7F1E8;
-            padding: 15px;
-            border-radius: 12px;
-            text-align: center;
-            margin-top: 25px;
+            background:#E7F1E8;
+            padding:15px;
+            border-radius:12px;
+            text-align:center;
+            margin-top:25px;
         ">
-            <p style="color: #245B38; margin: 0; font-size: 13px;">
+            <p style="color:#245B38; margin:0; font-size:13px;">
                 🌿 RiceGuard | Disease Classification
             </p>
         </div>
     """, unsafe_allow_html=True)
-

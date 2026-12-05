@@ -120,6 +120,7 @@ def dashboard_page():
     show_dashboard()
 
 
+
 # ==========================================
 # CLASSIFICATION PAGE
 # ==========================================
@@ -128,90 +129,12 @@ def classification_page():
 
     from pages.classification import show_classification
 
-    show_classification()
-
-    st.divider()
-
-    st.subheader("⚙️ Classification Settings")
-
-    model_choice = st.selectbox(
-        "Select Deep Learning Model",
-        ["CNN", "MobileNetV2"],
-        key="classification_model"
+    show_classification(
+        predict=predict,
+        models=models,
+        class_names=CLASS_NAMES
     )
 
-    uploaded_file = st.file_uploader(
-        "Upload Rice Leaf Image",
-        type=["jpg", "jpeg", "png"],
-        key="classification_upload"
-    )
-
-    if uploaded_file is not None:
-
-        image = Image.open(uploaded_file)
-
-        st.divider()
-
-        col1, col2 = st.columns([1, 1])
-
-        with col1:
-
-            st.image(
-                image,
-                caption="Uploaded Rice Leaf Image",
-                use_container_width=True
-            )
-
-        with col2:
-
-            st.markdown("### Prediction")
-
-            if st.button(
-                "🌿 Classify Image",
-                type="primary",
-                use_container_width=True
-            ):
-
-                try:
-
-                    with st.spinner("Analyzing rice leaf image..."):
-
-                        label, probabilities = predict(
-                            image,
-                            model_choice,
-                            models
-                        )
-
-                    confidence = float(
-                        np.max(probabilities)
-                    ) * 100
-
-                    st.success("Classification completed!")
-
-                    st.markdown("### Prediction Result")
-
-                    st.subheader(f"🌱 {label}")
-
-                    st.metric(
-                        "Confidence Score",
-                        f"{confidence:.2f}%"
-                    )
-
-                    probability_df = pd.DataFrame({
-                        "Disease": CLASS_NAMES,
-                        "Probability (%)": probabilities * 100
-                    })
-
-                    st.markdown("### Class Probabilities")
-
-                    st.bar_chart(
-                        probability_df.set_index("Disease")
-                    )
-
-                except Exception as e:
-
-                    st.error("Prediction failed.")
-                    st.exception(e)
 
 
 # ==========================================
@@ -324,9 +247,28 @@ except Exception as e:
     st.stop()
 
 
-# ==========================================
+
+# PLACEHOLDER PAGES
+
+def comparison_placeholder():
+    st.info("Model Comparison feature is coming soon.")
+
+def confusion_matrix_placeholder():
+    st.info("Confusion Matrix feature is coming soon.")
+
+def performance_placeholder():
+    st.info("Performance Metrics feature is coming soon.")
+
+def history_placeholder():
+    st.info("Prediction History feature is coming soon.")
+
+def about_page():
+    from pages.about import show_about
+
+    show_about()
+
+
 # NAVIGATION
-# ==========================================
 
 dashboard = st.Page(
     dashboard_page,
@@ -342,17 +284,40 @@ classification = st.Page(
 )
 
 comparison = st.Page(
-    comparison_page,
+    comparison_placeholder,
     title="Model Comparison",
     icon="📊"
 )
 
+confusion_matrix = st.Page(
+    confusion_matrix_placeholder,
+    title="Confusion Matrix",
+    icon="🧩"
+)
+
+performance = st.Page(
+    performance_placeholder,
+    title="Performance Metrics",
+    icon="📈"
+)
+
+history = st.Page(
+    history_placeholder,
+    title="Prediction History",
+    icon="🕘"
+)
+
+about = st.Page(
+    about_page,
+    title="About RiceGuard",
+    icon="ℹ️"
+)
+
 pages = {
-    "MAIN MENU": [
-        dashboard,
-        classification,
-        comparison
-    ]
+    "MAIN MENU": [dashboard, classification],
+    "MODEL ANALYSIS": [comparison, confusion_matrix, performance],
+    "PREDICTION": [history],
+    "INFORMATION": [about]
 }
 
 pg = st.navigation(pages)
@@ -363,30 +328,27 @@ pg = st.navigation(pages)
 # ==========================================
 
 with st.sidebar:
+    
+    st.divider()
 
-    st.markdown(
-        """
-        <div style="padding: 10px 0 18px 0;">
-            <h1 style="
-                color: white;
-                font-size: 27px;
-                margin-bottom: 0;
-            ">
-                🌾 RiceGuard
-            </h1>
-            <p style="
-                color: #C6DFC9;
-                font-size: 12px;
-                margin-top: 4px;
-            ">
-                Rice Leaf Disease Classification
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
+    st.markdown("### 🌱 About RiceGuard")
+    st.caption(
+        "An intelligent system for rice leaf disease classification "
+        "using Deep Learning."
     )
 
     st.divider()
+
+    st.markdown("**DISEASE CLASSES**")
+    st.caption("🦠 Bacterial Leaf Blight")
+    st.caption("🍂 Brown Spot")
+    st.caption("🌿 Leaf Blast")
+
+    st.divider()
+
+    st.caption("RiceGuard v1.0")
+
+
 
 
 # ==========================================
