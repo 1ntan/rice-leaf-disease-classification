@@ -1,8 +1,8 @@
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
 import pandas as pd
+import plotly.express as px
 
 from PIL import Image
 from pathlib import Path
@@ -287,24 +287,40 @@ def confusion_matrix_placeholder():
         columns=class_names
     )
 
-    model_choice = st.selectbox(
-        "Select Model",
-        ["CNN", "MobileNetV2"]
+   model_choice = st.selectbox(
+    "Select Model",
+    ["CNN", "MobileNetV2"]
     )
-
+    
     if model_choice == "CNN":
+        matrix = cnn_matrix
         st.subheader("CNN Confusion Matrix")
-        st.dataframe(
-            cnn_matrix,
-            use_container_width=True
-        )
     else:
+        matrix = mobilenet_matrix
         st.subheader("MobileNetV2 Confusion Matrix")
-        st.dataframe(
-            mobilenet_matrix,
-            use_container_width=True
-        )
-
+    
+    fig = px.imshow(
+        matrix,
+        text_auto=True,
+        color_continuous_scale="Greens",
+        labels={
+            "x": "Predicted Class",
+            "y": "Actual Class",
+            "color": "Number of Images"
+        },
+        aspect="auto"
+    )
+    
+    fig.update_layout(
+        height=500,
+        xaxis_title="Predicted Class",
+        yaxis_title="Actual Class"
+    )
+    
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
     st.caption(
         "Rows represent actual classes, while columns "
         "represent predicted classes."
