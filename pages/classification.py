@@ -1,6 +1,8 @@
 import streamlit as st
 import numpy as np
 import pandas as pd
+import hashlib
+from datetime import datetime
 from PIL import Image
 
 def show_classification(predict, models, class_names):
@@ -26,7 +28,8 @@ def show_classification(predict, models, class_names):
     model_choice = st.selectbox(
         "Select Deep Learning Model",
         ["CNN", "MobileNetV2"],
-        key="classification_model")
+        key="classification_model"
+    )
 
     # IMAGE UPLOAD
     st.subheader("📤 Upload Rice Leaf Image")
@@ -34,7 +37,8 @@ def show_classification(predict, models, class_names):
         "Pilih gambar daun padi",
         type=["jpg", "jpeg", "png"],
         key="classification_upload",
-        help="Format gambar: JPG, JPEG, PNG")
+        help="Format gambar: JPG, JPEG, PNG"
+    )
 
     if uploaded_file is not None:
         image = Image.open(uploaded_file).convert("RGB")
@@ -57,37 +61,38 @@ def show_classification(predict, models, class_names):
                         image,
                         model_choice,
                         models)
-                probabilities = np.asarray(
-                    probabilities).reshape(-1)
-                confidence = float(
-                    np.max(probabilities)) * 100
+                probabilities = np.asarray(probabilities).reshape(-1)
+                confidence = float(np.max(probabilities)) * 100
 
                 st.success("Classification completed!")
                 st.markdown(f"**Predicted Disease: {label}**")
-                st.metric("Confidence Score",f"{confidence:.2f}%")
-                probabilities = np.asarray(
-                    probabilities
-                ).reshape(-1)
-                confidence = float(np.max(probabilities)) * 100
-                
+                st.metric("Confidence Score", f"{confidence:.2f}%")
+
+                # CLASS PROBABILITIES
+                probability_df = pd.DataFrame({
+                    "Disease": class_names,
+                    "Probability (%)": probabilities * 100})
+                st.markdown("#### Class Probabilities")
+                st.bar_chart(probability_df.set_index("Disease"))
+
                 # SAVE PREDICTION TO HISTORY
-                import hashlib
-                from datetime import datetime
                 if "prediction_history" not in st.session_state:
                     st.session_state["prediction_history"] = []
-                file_hash = hashlib.md5(uploaded_file.getvalue()).hexdigest()
+                file_hash = hashlib.md5(
+                    uploaded_file.getvalue()
+                ).hexdigest()
                 record_id = f"{file_hash}_{model_choice}"
                 if st.session_state.get("last_prediction_id") != record_id:
                     history_record = {
-                        "Date & Time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "Date & Time": datetime.now().strftime(
+                            "%Y-%m-%d %H:%M:%S"
+                        ),
                         "File Name": uploaded_file.name,
                         "Model": model_choice,
                         "Predicted Disease": label,
                         "Confidence": f"{confidence:.2f}%"}
                     st.session_state["prediction_history"].append(history_record)
                     st.session_state["last_prediction_id"] = record_id
-                st.markdown("#### Class Probabilities")
-                st.bar_chart(probability_df.set_index("Disease"))
             except Exception as e:
                 st.error("Prediction failed.")
                 st.exception(e)
@@ -103,15 +108,12 @@ def show_classification(predict, models, class_names):
     with col1:
         st.markdown("### 🦠")
         st.write("**Bacterial Leaf Blight**")
-
     with col2:
         st.markdown("### 🍂")
         st.write("**Brown Spot**")
-
     with col3:
         st.markdown("### 🌾")
         st.write("**Leaf Blast**")
-
     st.markdown("""
         <div style="
             background:#E7F1E8;
