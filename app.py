@@ -159,8 +159,7 @@ def comparison_page():
             "Macro F1",
             "Macro AUC (OvR)",
             "Training Time (minutes)",
-            "Model Size (MB)"
-        ],
+            "Model Size (MB)"],
 
         "CNN": [
             94.79,
@@ -169,8 +168,7 @@ def comparison_page():
             94.79,
             98.96,
             7.01,
-            4.88
-        ],
+            4.88],
 
         "MobileNetV2": [
             97.92,
@@ -179,48 +177,33 @@ def comparison_page():
             97.92,
             99.88,
             9.47,
-            9.20
-        ]
-    })
+            9.20]})
 
     st.subheader("Performance Metrics")
-
     st.dataframe(
         comparison,
         use_container_width=True,
-        hide_index=True
-    )
+        hide_index=True)
 
     st.divider()
-
     st.subheader("Accuracy Comparison")
 
     accuracy_df = pd.DataFrame({
-
         "Model": [
             "CNN",
-            "MobileNetV2"
-        ],
+            "MobileNetV2"],
 
         "Accuracy (%)": [
             94.79,
-            97.92
-        ]
-    })
+            97.92]})
 
-    st.bar_chart(
-        accuracy_df.set_index("Model")
-    )
-
+    st.bar_chart(accuracy_df.set_index("Model"))
     st.divider()
-
     st.subheader("Research Conclusion")
-
     st.info(
         "MobileNetV2 achieved higher accuracy than CNN, "
         "while CNN required less training time and had "
-        "a smaller model size."
-    )
+        "a smaller model size.")
 
 
 # ==========================================
@@ -228,103 +211,51 @@ def comparison_page():
 # ==========================================
 
 try:
-
     models = load_models()
-
-    st.sidebar.success(
-        "Both models loaded successfully"
-    )
-
+    st.sidebar.success("Both models loaded successfully")
 except Exception as e:
-
     st.error(
         "Unable to load models. "
-        "Please check model files and dependencies."
-    )
-
+        "Please check model files and dependencies.")
     st.exception(e)
-
     st.stop()
 
-
-
 # PLACEHOLDER PAGES
-
 def comparison_placeholder():
     st.info("Model Comparison feature is coming soon.")
 
 def confusion_matrix_placeholder():
-
     st.title("🧩 Confusion Matrix")
-    st.write(
-        "Comparison of classification results "
-        "between CNN and MobileNetV2."
-    )
+    st.write("Comparison of classification results between CNN and MobileNetV2.")
 
     class_names = [
         "Bacterial Leaf Blight",
         "Brown Spot",
-        "Leaf Blast"
-    ]
+        "Leaf Blast"]
 
     cnn_matrix = pd.DataFrame(
-        [
-            [60, 0, 4],
-            [0, 63, 1],
-            [4, 1, 59]
-        ],
+        [[60, 0, 4], [0, 63, 1], [4, 1, 59]],
         index=class_names,
-        columns=class_names
-    )
+        columns=class_names)
 
     mobilenet_matrix = pd.DataFrame(
-        [
-            [63, 1, 0],
-            [0, 64, 0],
-            [3, 0, 61]
-        ],
+        [[63, 1, 0], [0, 64, 0], [3, 0, 61]],
         index=class_names,
-        columns=class_names
-    )
+        columns=class_names)
 
-   model_choice = st.selectbox(
+    model_choice = st.selectbox(
         "Select Model",
-        ["CNN", "MobileNetV2"]
-    )
-    
+        ["CNN", "MobileNetV2"])
+
     if model_choice == "CNN":
         matrix = cnn_matrix
         st.subheader("CNN Confusion Matrix")
     else:
         matrix = mobilenet_matrix
         st.subheader("MobileNetV2 Confusion Matrix")
-    
-    fig = px.imshow(
-        matrix,
-        text_auto=True,
-        color_continuous_scale="Greens",
-        labels={
-            "x": "Predicted Class",
-            "y": "Actual Class",
-            "color": "Number of Images"
-        },
-        aspect="auto"
-    )
-    
-    fig.update_layout(
-        height=500,
-        xaxis_title="Predicted Class",
-        yaxis_title="Actual Class"
-    )
-    
-    st.plotly_chart(
-        fig,
-        use_container_width=True
-    )
-    st.caption(
-        "Rows represent actual classes, while columns "
-        "represent predicted classes."
-    )
+
+    st.dataframe(matrix, use_container_width=True)
+    st.caption("Rows represent actual classes, while columns represent predicted classes.")
 
 def performance_placeholder():
     st.info("Performance Metrics feature is coming soon.")
@@ -336,7 +267,6 @@ def about_page():
     from pages.about import show_about
 
     show_about()
-
 
 # NAVIGATION
 
