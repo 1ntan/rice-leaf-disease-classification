@@ -96,65 +96,145 @@ def classification_page():
 # MODEL COMPARISON PAGE
 # ==========================================
 def comparison_page():
-    st.title("📊 Model Performance Comparison")
-    st.write(
-        "Comparison between CNN trained from scratch "
-        "and MobileNetV2 using transfer learning.")
+    st.markdown("""
+        <div style="
+            background: linear-gradient(120deg, #064E3B, #28764E);
+            padding: 28px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+        ">
+            <h1 style="color:white; margin:0;">
+                📊 Model Performance Comparison
+            </h1>
+            <p style="color:#E1F0E3; margin-top:10px;">
+                Comparative evaluation of CNN and MobileNetV2
+                for rice leaf disease classification
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
 
-    comparison = pd.DataFrame({
+    # MODEL OVERVIEW
+    st.subheader("🏆 Model Performance Overview")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("""
+            <div style="
+                background:#E7F1E8;
+                padding:20px;
+                border-radius:15px;
+                border-left:5px solid #28764E;
+            ">
+                <h3 style="color:#064E3B; margin:0;">CNN</h3>
+                <p style="color:#245B38; margin:8px 0 0 0;">
+                    Model trained from scratch
+                </p>
+                <h2 style="color:#064E3B; margin:10px 0 0 0;">
+                    94.79%
+                </h2>
+                <p style="color:#245B38; margin:0;">
+                    Accuracy
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown("""
+            <div style="
+                background:#E7F1E8;
+                padding:20px;
+                border-radius:15px;
+                border-left:5px solid #064E3B;
+            ">
+                <h3 style="color:#064E3B; margin:0;">MobileNetV2</h3>
+                <p style="color:#245B38; margin:8px 0 0 0;">
+                    Transfer learning model
+                </p>
+                <h2 style="color:#064E3B; margin:10px 0 0 0;">
+                    97.92%
+                </h2>
+                <p style="color:#245B38; margin:0;">
+                    Accuracy
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+    st.divider()
+
+    # PERFORMANCE METRICS
+    st.subheader("📈 Detailed Performance Metrics")
+    metrics_df = pd.DataFrame({
         "Metric": [
             "Accuracy",
             "Macro Precision",
             "Macro Recall",
-            "Macro F1",
-            "Macro AUC (OvR)",
-            "Training Time (minutes)",
-            "Model Size (MB)"],
+            "Macro F1-Score",
+            "Macro AUC (OvR)"
+        ],
+        "CNN": [94.79, 94.79, 94.79, 94.79, 98.96],
+        "MobileNetV2": [97.92, 97.97, 97.92, 97.92, 99.88]})
 
-        "CNN": [
-            94.79,
-            94.79,
-            94.79,
-            94.79,
-            98.96,
-            7.01,
-            4.88],
-
-        "MobileNetV2": [
-            97.92,
-            97.97,
-            97.92,
-            97.92,
-            99.88,
-            9.47,
-            9.20]})
-
-    st.subheader("Performance Metrics")
     st.dataframe(
-        comparison,
+        metrics_df.style.format({
+            "CNN": "{:.2f}%",
+            "MobileNetV2": "{:.2f}%"
+        }).highlight_max(
+            axis=1,
+            subset=["CNN", "MobileNetV2"],
+            color="#C9F2D9"),
         use_container_width=True,
         hide_index=True)
-
+    st.caption("Green highlights indicate the higher score for each metric.")
     st.divider()
-    st.subheader("Accuracy Comparison")
 
+    # ACCURACY COMPARISON
+    st.subheader("📊 Accuracy Comparison")
     accuracy_df = pd.DataFrame({
-        "Model": [
-            "CNN",
-            "MobileNetV2"],
-
-        "Accuracy (%)": [
-            94.79,
-            97.92]})
-
-    st.bar_chart(accuracy_df.set_index("Model"))
+        "Model": ["CNN", "MobileNetV2"],
+        "Accuracy (%)": [94.79, 97.92]
+    })
+    st.bar_chart(
+        accuracy_df.set_index("Model"),
+        y="Accuracy (%)",
+        color="#28764E")
     st.divider()
-    st.subheader("Research Conclusion")
-    st.info(
-        "MobileNetV2 achieved higher accuracy than CNN, "
-        "while CNN required less training time and had "
-        "a smaller model size.")
 
+    # MODEL EFFICIENCY
+    st.subheader("⚙️ Model Efficiency Comparison")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("#### 🧠 CNN")
+        st.metric("Training Time", "7.01 minutes")
+        st.metric("Model Size", "4.88 MB")
+    with col2:
+        st.markdown("#### 🚀 MobileNetV2")
+        st.metric("Training Time", "9.47 minutes")
+        st.metric("Model Size", "9.20 MB")
+    st.divider()
+
+    # RESEARCH CONCLUSION
+    st.subheader("📝 Research Conclusion")
+    st.markdown("""
+        <div style="
+            background:#E7F1E8;
+            padding:20px;
+            border-radius:15px;
+            border-left:5px solid #28764E;
+        ">
+            <h4 style="color:#064E3B; margin-top:0;">
+                Key Findings
+            </h4>
+            <p style="color:#245B38;">
+                MobileNetV2 achieved better classification performance
+                than CNN, with an accuracy of 97.92% compared to 94.79%.
+                It also achieved higher Macro Precision, Macro Recall,
+                Macro F1-Score, and Macro AUC.
+            </p>
+            <p style="color:#245B38; margin-bottom:0;">
+                However, CNN required less training time and had a
+                smaller model size. This indicates a trade-off between
+                classification performance and computational efficiency.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
 
 # ==========================================
 # LOAD MODELS
