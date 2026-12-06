@@ -284,7 +284,7 @@ classification = st.Page(
 )
 
 comparison = st.Page(
-    comparison_placeholder,
+    comparison_page,
     title="Model Comparison",
     icon="📊"
 )
