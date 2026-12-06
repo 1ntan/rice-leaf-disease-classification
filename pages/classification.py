@@ -1,12 +1,14 @@
-
 import streamlit as st
 import numpy as np
 import pandas as pd
 
 from PIL import Image
-
+from datetime import datetime
 
 def show_classification(predict, models, class_names):
+    # INITIALIZE PREDICTION HISTORY
+    if "prediction_history" not in st.session_state:
+        st.session_state["prediction_history"] = []
 
     # HEADER
     st.markdown("""
@@ -34,7 +36,7 @@ def show_classification(predict, models, class_names):
         key="classification_model"
     )
 
-    # SINGLE UPLOADER
+    # IMAGE UPLOADER
     st.subheader("📤 Upload Rice Leaf Image")
 
     uploaded_file = st.file_uploader(
@@ -48,7 +50,7 @@ def show_classification(predict, models, class_names):
 
         image = Image.open(uploaded_file).convert("RGB")
 
-        col1, col2 = st.columns([1, 1])
+        col1, col2 = st.columns(2)
 
         # LEFT: IMAGE PREVIEW
         with col1:
@@ -62,52 +64,105 @@ def show_classification(predict, models, class_names):
 
             st.caption(f"File: {uploaded_file.name}")
 
-        # RIGHT: PREDICTION RESULT
+        # RIGHT: PREDICTION
         with col2:
             st.markdown("### 🔬 Prediction Result")
 
-            try:
-                with st.spinner("Analyzing rice leaf image..."):
+            if st.button(
+                "🔍 Classify Image",
+                type="primary",
+                use_container_width=True
+            ):
+                try:
+                    with st.spinner("Analyzing rice leaf image..."):
 
-                    label, probabilities = predict(
-                        image,
-                        model_choice,
-                        models
+                        label, probabilities = predict(
+                            image,
+                            model_choice,
+                            models
+                        )
+
+                    probabilities = np.asarray(
+                        probabilities
+                    ).reshape(-1)
+
+                    confidence = float(
+                        np.max(probabilities)
+                    ) * 100
+
+                    prediction_time = datetime.now().strftime(
+                        "%Y-%m-%d %H:%M:%S"
                     )
 
-                probabilities = np.asarray(
-                    probabilities
-                ).reshape(-1)
+                    # SAVE TO SESSION STATE
+                    result = {
+                        "filename": uploaded_file.name,
+                        "model": model_choice,
+                        "prediction": label,
+                        "confidence": confidence,
+                        "probabilities": probabilities.tolist(),
+                        "time": prediction_time,
+                        "file_size": uploaded_file.size
+                    }
 
-                confidence = float(
-                    np.max(probabilities)
-                ) * 100
+                    st.session_state["latest_prediction"] = result
 
-                st.success("Classification completed!")
+                    st.session_state["prediction_history"].append({
+                        "Date & Time": prediction_time,
+                        "File Name": uploaded_file.name,
+                        "Model": model_choice,
+                        "Predicted Disease": label,
+                        "Confidence": f"{confidence:.2f}%"
+                    })
 
-                st.markdown(
-                    f"**Predicted Disease: {label}**"
+                    st.success("Classification completed!")
+
+                except Exception as e:
+                    st.error("Prediction failed.")
+                    st.exception(e)
+
+            # DISPLAY LATEST RESULT FOR THIS IMAGE AND MODEL
+            result = st.session_state.get("latest_prediction")
+
+            current_file_key = (
+                uploaded_file.name,
+                uploaded_file.size,
+                model_choice
+            )
+
+            if result is not None:
+                result_file_key = (
+                    result["filename"],
+                    result["file_size"],
+                    result["model"]
                 )
 
-                st.metric(
-                    "Confidence Score",
-                    f"{confidence:.2f}%"
-                )
+                if current_file_key == result_file_key:
 
-                probability_df = pd.DataFrame({
-                    "Disease": class_names,
-                    "Probability (%)": probabilities * 100
-                })
+                    st.success("Classification completed!")
 
-                st.markdown("#### Class Probabilities")
+                    st.markdown(
+                        f"**Predicted Disease: {result['prediction']}**"
+                    )
 
-                st.bar_chart(
-                    probability_df.set_index("Disease")
-                )
+                    st.metric(
+                        "Confidence Score",
+                        f"{result['confidence']:.2f}%"
+                    )
 
-            except Exception as e:
-                st.error("Prediction failed.")
-                st.exception(e)
+                    probability_df = pd.DataFrame({
+                        "Disease": class_names,
+                        "Probability (%)": [
+                            value * 100
+                            for value in result["probabilities"]
+                        ]
+                    })
+
+                    st.markdown("#### Class Probabilities")
+
+                    st.bar_chart(
+                        probability_df.set_index("Disease")
+                    )
 
     else:
         st.info(
