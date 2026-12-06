@@ -286,8 +286,208 @@ def confusion_matrix_placeholder():
     st.plotly_chart(fig, use_container_width=True)
     st.caption("Rows represent actual classes, while columns represent predicted classes.")
 
+
 def performance_placeholder():
-    st.info("Performance Metrics feature is coming soon.")
+    st.title("📊 Performance Metrics")
+    st.write("Comprehensive performance evaluation of CNN and MobileNetV2 models.")
+
+    # Performance metrics berdasarkan hasil penelitian
+    metrics_data = {
+        "Metric": [
+            "Accuracy",
+            "Macro Precision",
+            "Macro Recall",
+            "Macro F1-Score",
+            "Macro AUC (OvR)"],
+        "CNN": [
+            94.79,
+            94.79,
+            94.79,
+            94.79,
+            98.96],
+        "MobileNetV2": [
+            97.92,
+            97.97,
+            97.92,
+            97.92,
+            99.88]}
+    df = pd.DataFrame(metrics_data)
+
+    # ==============================
+    # KPI CARDS
+    # ==============================
+    st.subheader("📌 Key Performance Indicators")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric(
+            "CNN Accuracy",
+            "94.79%")
+    with col2:
+        st.metric(
+            "MobileNetV2 Accuracy",
+            "97.92%",
+            delta="+3.13%")
+    with col3:
+        st.metric(
+            "MobileNetV2 Macro F1",
+            "97.92%",
+            delta="+3.13%")
+    col4, col5, col6 = st.columns(3)
+    with col4:
+        st.metric(
+            "CNN Macro AUC",
+            "98.96%")
+    with col5:
+        st.metric(
+            "MobileNetV2 Macro AUC",
+            "99.88%",
+            delta="+0.92%")
+    with col6:
+        st.metric(
+            "Test Images",
+            "192")
+
+    st.divider()
+
+    # ==============================
+    # PERFORMANCE COMPARISON CHART
+    # ==============================
+    st.subheader("📈 Model Performance Comparison")
+
+    chart_data = df.melt(
+        id_vars="Metric",
+        value_vars=["CNN", "MobileNetV2"],
+        var_name="Model",
+        value_name="Score")
+
+    fig = px.bar(
+        chart_data,
+        x="Metric",
+        y="Score",
+        color="Model",
+        barmode="group",
+        text="Score",
+        color_discrete_map={
+            "CNN": "#8BC9A5",
+            "MobileNetV2": "#064E3B"},
+        labels={
+            "Metric": "Evaluation Metrics",
+            "Score": "Score (%)",
+            "Model": "Model"})
+
+    fig.update_traces(
+        texttemplate="%{text:.2f}%",
+        textposition="outside",
+        textfont_size=11)
+
+    fig.update_layout(
+        height=500,
+        yaxis=dict(
+            title="Score (%)",
+            range=[0, 110]),
+        xaxis_title="Evaluation Metrics",
+        legend_title="Model",
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        font=dict(size=12),
+        margin=dict(t=40, b=80))
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True)
+
+    st.divider()
+
+    # ==============================
+    # DETAILED PERFORMANCE TABLE
+    # ==============================
+    st.subheader("📋 Detailed Performance Metrics")
+
+    display_df = df.copy()
+    display_df["CNN"] = display_df["CNN"].map(
+        lambda x: f"{x:.2f}%")
+
+    display_df["MobileNetV2"] = display_df["MobileNetV2"].map(
+        lambda x: f"{x:.2f}%")
+
+    st.dataframe(
+        display_df,
+        use_container_width=True,
+        hide_index=True)
+
+    st.divider()
+
+    # ==============================
+    # MODEL EFFICIENCY
+    # ==============================
+    st.subheader("⚙️ Model Efficiency Comparison")
+
+    efficiency_data = pd.DataFrame({
+        "Metric": [
+            "Training Time (minutes)",
+            "Model Size (MB)"],
+        "CNN": [
+            7.01,
+            4.88],
+        "MobileNetV2": [
+            9.47,
+            9.20]})
+
+    efficiency_col1, efficiency_col2 = st.columns(2)
+
+    with efficiency_col1:
+        st.metric(
+            "CNN Training Time",
+            "7.01 minutes")
+        st.metric(
+            "CNN Model Size",
+            "4.88 MB")
+
+    with efficiency_col2:
+        st.metric(
+            "MobileNetV2 Training Time",
+            "9.47 minutes")
+        st.metric(
+            "MobileNetV2 Model Size",
+            "9.20 MB")
+
+    st.dataframe(
+        efficiency_data,
+        use_container_width=True,
+        hide_index=True)
+
+    st.divider()
+
+    # ==============================
+    # AUTOMATIC CONCLUSION
+    # ==============================
+    st.subheader("💡 Performance Analysis")
+
+    st.success(
+        """
+        **MobileNetV2 achieves better classification performance**
+        than CNN from scratch.
+
+        MobileNetV2 obtains 97.92% accuracy, compared to 94.79%
+        for CNN. It also achieves higher Macro Precision,
+        Macro Recall, Macro F1-Score, and Macro AUC.
+        """)
+
+    st.info(
+        """
+        **Efficiency trade-off:**
+
+        CNN requires less training time (7.01 minutes)
+        and has a smaller model size (4.88 MB).
+
+        MobileNetV2 requires 9.47 minutes of training
+        and has a model size of 9.20 MB.
+        """)
+
+    st.caption(
+        "Evaluation results are based on 192 test images "
+        "from the Rice Leaf Disease Dataset.")
+
 
 def history_placeholder():
     st.info("Prediction History feature is coming soon.")
