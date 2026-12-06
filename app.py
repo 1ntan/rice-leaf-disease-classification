@@ -288,8 +288,8 @@ def confusion_matrix_placeholder():
     )
 
    model_choice = st.selectbox(
-    "Select Model",
-    ["CNN", "MobileNetV2"]
+        "Select Model",
+        ["CNN", "MobileNetV2"]
     )
     
     if model_choice == "CNN":
