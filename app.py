@@ -254,7 +254,61 @@ def comparison_placeholder():
     st.info("Model Comparison feature is coming soon.")
 
 def confusion_matrix_placeholder():
-    st.info("Confusion Matrix feature is coming soon.")
+
+    st.title("🧩 Confusion Matrix")
+    st.write(
+        "Comparison of classification results "
+        "between CNN and MobileNetV2."
+    )
+
+    class_names = [
+        "Bacterial Leaf Blight",
+        "Brown Spot",
+        "Leaf Blast"
+    ]
+
+    cnn_matrix = pd.DataFrame(
+        [
+            [60, 0, 4],
+            [0, 63, 1],
+            [4, 1, 59]
+        ],
+        index=class_names,
+        columns=class_names
+    )
+
+    mobilenet_matrix = pd.DataFrame(
+        [
+            [63, 1, 0],
+            [0, 64, 0],
+            [3, 0, 61]
+        ],
+        index=class_names,
+        columns=class_names
+    )
+
+    model_choice = st.selectbox(
+        "Select Model",
+        ["CNN", "MobileNetV2"]
+    )
+
+    if model_choice == "CNN":
+        st.subheader("CNN Confusion Matrix")
+        st.dataframe(
+            cnn_matrix,
+            use_container_width=True
+        )
+    else:
+        st.subheader("MobileNetV2 Confusion Matrix")
+        st.dataframe(
+            mobilenet_matrix,
+            use_container_width=True
+        )
+
+    st.caption(
+        "Rows represent actual classes, while columns "
+        "represent predicted classes."
+    )
 
 def performance_placeholder():
     st.info("Performance Metrics feature is coming soon.")
