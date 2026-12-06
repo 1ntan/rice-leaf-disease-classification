@@ -224,6 +224,7 @@ except Exception as e:
 def comparison_placeholder():
     st.info("Model Comparison feature is coming soon.")
 
+
 def confusion_matrix_placeholder():
     st.title("🧩 Confusion Matrix")
     st.write("Comparison of classification results between CNN and MobileNetV2.")
@@ -233,16 +234,23 @@ def confusion_matrix_placeholder():
         "Brown Spot",
         "Leaf Blast"]
 
+    # Confusion Matrix CNN
     cnn_matrix = pd.DataFrame(
-        [[60, 0, 4], [0, 63, 1], [4, 1, 59]],
+        [[60, 0, 4],
+         [0, 63, 1],
+         [4, 1, 59]],
         index=class_names,
         columns=class_names)
 
+    # Confusion Matrix MobileNetV2
     mobilenet_matrix = pd.DataFrame(
-        [[63, 1, 0], [0, 64, 0], [3, 0, 61]],
+        [[63, 1, 0],
+         [0, 64, 0],
+         [3, 0, 61]],
         index=class_names,
         columns=class_names)
 
+    # Pilihan model
     model_choice = st.selectbox(
         "Select Model",
         ["CNN", "MobileNetV2"])
@@ -254,7 +262,28 @@ def confusion_matrix_placeholder():
         matrix = mobilenet_matrix
         st.subheader("MobileNetV2 Confusion Matrix")
 
-    st.dataframe(matrix, use_container_width=True)
+    # Heatmap
+    fig = px.imshow(
+        matrix,
+        text_auto=True,
+        color_continuous_scale="Greens",
+        labels={
+            "x": "Predicted Class",
+            "y": "Actual Class",
+            "color": "Number of Images"
+        }, aspect="auto")
+
+    fig.update_layout(
+        height=500,
+        xaxis_title="Predicted Class",
+        yaxis_title="Actual Class",
+        font=dict(size=12),
+        coloraxis_colorbar=dict(
+            title="Images"))
+
+    fig.update_traces(textfont_size=16)
+
+    st.plotly_chart(fig, use_container_width=True)
     st.caption("Rows represent actual classes, while columns represent predicted classes.")
 
 def performance_placeholder():
