@@ -159,7 +159,6 @@ def comparison_page():
 # ==========================================
 # LOAD MODELS
 # ==========================================
-
 try:
     models = load_models()
     st.sidebar.success("Both models loaded successfully")
@@ -173,7 +172,6 @@ except Exception as e:
 # PLACEHOLDER PAGES
 def comparison_placeholder():
     st.info("Model Comparison feature is coming soon.")
-
 
 def confusion_matrix_placeholder():
     st.title("🧩 Confusion Matrix")
@@ -235,7 +233,6 @@ def confusion_matrix_placeholder():
 
     st.plotly_chart(fig, use_container_width=True)
     st.caption("Rows represent actual classes, while columns represent predicted classes.")
-
 
 def performance_placeholder():
     st.title("📊 Performance Metrics")
@@ -303,7 +300,6 @@ def performance_placeholder():
     # PERFORMANCE COMPARISON CHART
     # ==============================
     st.subheader("📈 Model Performance Comparison")
-
     chart_data = df.melt(
         id_vars="Metric",
         value_vars=["CNN", "MobileNetV2"],
@@ -352,14 +348,21 @@ def performance_placeholder():
     # DETAILED PERFORMANCE TABLE
     # ==============================
     st.subheader("📋 Detailed Performance Metrics")
+    def highlight_best_performance(row):
+        styles = [""] * len(row)
+        if row["CNN"] > row["MobileNetV2"]:
+            styles[row.index.get_loc("CNN")] = (
+                "background-color: #D1FAE5; color: #064E3B; font-weight: bold")
+        else:
+            styles[row.index.get_loc("MobileNetV2")] = ("background-color: #D1FAE5; color: #064E3B; font-weight: bold")
+        return styles
+    
     styled_metrics = (
         df.style
         .format({
             "CNN": "{:.2f}%",
             "MobileNetV2": "{:.2f}%"})
-        .background_gradient(
-            cmap="Greens",
-            subset=["CNN", "MobileNetV2"])
+        .apply(highlight_best_performance, axis=1)
         .set_properties(**{
             "text-align": "center",
             "padding": "12px"})
@@ -374,24 +377,21 @@ def performance_placeholder():
                 ]},
             {
                 "selector": "td",
-                "props": [
-                    ("border", "1px solid #E5E7EB")
-                ]}]))
+                "props": [("border", "1px solid #E5E7EB")]}]))
     
     st.dataframe(
         styled_metrics,
         use_container_width=True,
-        hide_index=True
-    )
-
-
+        hide_index=True)
+    st.caption(
+        "Green highlight indicates the model with the higher score "
+        "for each evaluation metric.")
     st.divider()
 
     # ==============================
     # MODEL EFFICIENCY
     # ==============================
     st.subheader("⚙️ Model Efficiency Comparison")
-
     efficiency_data = pd.DataFrame({
         "Metric": [
             "Training Time (minutes)",
@@ -404,7 +404,6 @@ def performance_placeholder():
             9.20]})
 
     efficiency_col1, efficiency_col2 = st.columns(2)
-
     with efficiency_col1:
         st.metric(
             "CNN Training Time",
