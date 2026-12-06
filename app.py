@@ -457,17 +457,54 @@ def performance_placeholder():
         "Evaluation results are based on 192 test images "
         "from the Rice Leaf Disease Dataset.")
 
-
 def history_placeholder():
-    st.info("Prediction History feature is coming soon.")
+    st.title("🕒 Prediction History")
+    st.write("View the history of rice leaf disease classifications.")
+
+    history = st.session_state.get("prediction_history", [])
+    if not history:
+        st.info(
+            "No prediction history yet. "
+            "Classify a rice leaf image to get started.")
+        return
+
+    # SUMMARY
+    total_predictions = len(history)
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric(
+            "Total Predictions",
+            total_predictions)
+    with col2:
+        unique_models = len(set(item["Model"] for item in history))
+        st.metric(
+            "Models Used",
+            unique_models)
+    st.divider()
+
+    # HISTORY TABLE
+    st.subheader("📋 Classification Records")
+    history_df = pd.DataFrame(history)
+    st.dataframe(
+        history_df,
+        use_container_width=True,
+        hide_index=True)
+
+    # CLEAR HISTORY
+    st.divider()
+    if st.button(
+        "🗑️ Clear History",
+        type="secondary"):
+        st.session_state["prediction_history"] = []
+        st.session_state.pop("latest_prediction", None)
+        st.success("Prediction history cleared.")
+        st.rerun()
 
 def about_page():
     from pages.about import show_about
-
     show_about()
 
 # NAVIGATION
-
 dashboard = st.Page(
     dashboard_page,
     title="Dashboard",
