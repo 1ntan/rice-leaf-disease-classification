@@ -7,151 +7,101 @@ import plotly.express as px
 from PIL import Image
 from pathlib import Path
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
-
 from components.sidebar import apply_theme
-
 
 # ==========================================
 # PAGE CONFIGURATION
 # ==========================================
-
 st.set_page_config(
     page_title="RiceGuard | Rice Leaf Disease",
     page_icon="🌾",
     layout="wide",
-    initial_sidebar_state="expanded"
-)
-
+    initial_sidebar_state="expanded")
 apply_theme()
-
 
 # ==========================================
 # CONSTANTS
 # ==========================================
-
 CLASS_NAMES = [
     "Bacterial Leaf Blight",
     "Brown Spot",
-    "Leaf Blast"
-]
+    "Leaf Blast"]
 
 BASE_DIR = Path(__file__).resolve().parent
-
 CNN_MODEL_PATH = BASE_DIR / "best_cnn_model.keras"
 MOBILENET_MODEL_PATH = BASE_DIR / "MobileNetV2_Baseline_Best.keras"
-
 
 # ==========================================
 # LOAD MODELS
 # ==========================================
-
 @st.cache_resource
 def load_models():
-
     cnn = tf.keras.models.load_model(
         CNN_MODEL_PATH,
-        compile=False
-    )
-
+        compile=False)
     mobilenet = tf.keras.models.load_model(
         MOBILENET_MODEL_PATH,
-        compile=False
-    )
-
+        compile=False)
     return cnn, mobilenet
-
 
 # ==========================================
 # IMAGE PREPROCESSING
 # ==========================================
-
 def prepare_image(image, model_name):
-
     image = image.convert("RGB")
     image = image.resize((224, 224))
-
     image_array = np.array(
         image,
-        dtype=np.float32
-    )
+        dtype=np.float32)
 
     if model_name == "CNN":
         image_array = image_array / 255.0
-
     else:
         image_array = preprocess_input(image_array)
-
     return np.expand_dims(image_array, axis=0)
-
 
 # ==========================================
 # PREDICTION
 # ==========================================
-
 def predict(image, model_name, models):
-
     model = models[0] if model_name == "CNN" else models[1]
-
     processed = prepare_image(
         image,
-        model_name
-    )
-
+        model_name)
     prediction = model.predict(
         processed,
-        verbose=0
-    )[0]
+        verbose=0)[0]
 
-    predicted_index = int(
-        np.argmax(prediction)
-    )
-
+    predicted_index = int(np.argmax(prediction))
     return CLASS_NAMES[predicted_index], prediction
-
 
 # ==========================================
 # DASHBOARD PAGE
 # ==========================================
-
 def dashboard_page():
-
     from pages.dashboard import show_dashboard
-
     show_dashboard()
-
-
 
 # ==========================================
 # CLASSIFICATION PAGE
 # ==========================================
-
 def classification_page():
-
     from pages.classification import show_classification
-
     show_classification(
         predict=predict,
         models=models,
-        class_names=CLASS_NAMES
-    )
-
-
+        class_names=CLASS_NAMES)
 
 # ==========================================
 # MODEL COMPARISON PAGE
 # ==========================================
-
 def comparison_page():
-
     st.title("📊 Model Performance Comparison")
-
     st.write(
         "Comparison between CNN trained from scratch "
-        "and MobileNetV2 using transfer learning."
-    )
+        "and MobileNetV2 using transfer learning.")
 
     comparison = pd.DataFrame({
-
         "Metric": [
             "Accuracy",
             "Macro Precision",
@@ -402,18 +352,38 @@ def performance_placeholder():
     # DETAILED PERFORMANCE TABLE
     # ==============================
     st.subheader("📋 Detailed Performance Metrics")
-
-    display_df = df.copy()
-    display_df["CNN"] = display_df["CNN"].map(
-        lambda x: f"{x:.2f}%")
-
-    display_df["MobileNetV2"] = display_df["MobileNetV2"].map(
-        lambda x: f"{x:.2f}%")
-
+    styled_metrics = (
+        df.style
+        .format({
+            "CNN": "{:.2f}%",
+            "MobileNetV2": "{:.2f}%"})
+        .background_gradient(
+            cmap="Greens",
+            subset=["CNN", "MobileNetV2"])
+        .set_properties(**{
+            "text-align": "center",
+            "padding": "12px"})
+        .set_table_styles([
+            {
+                "selector": "th",
+                "props": [
+                    ("background-color", "#064E3B"),
+                    ("color", "white"),
+                    ("text-align", "center"),
+                    ("padding", "12px")
+                ]},
+            {
+                "selector": "td",
+                "props": [
+                    ("border", "1px solid #E5E7EB")
+                ]}]))
+    
     st.dataframe(
-        display_df,
+        styled_metrics,
         use_container_width=True,
-        hide_index=True)
+        hide_index=True
+    )
+
 
     st.divider()
 
@@ -503,26 +473,22 @@ dashboard = st.Page(
     dashboard_page,
     title="Dashboard",
     icon="🌾",
-    default=True
-)
+    default=True)
 
 classification = st.Page(
     classification_page,
     title="Classification",
-    icon="🔍"
-)
+    icon="🔍")
 
 comparison = st.Page(
     comparison_page,
     title="Model Comparison",
-    icon="📊"
-)
+    icon="📊")
 
 confusion_matrix = st.Page(
     confusion_matrix_placeholder,
     title="Confusion Matrix",
-    icon="🧩"
-)
+    icon="🧩")
 
 performance = st.Page(
     performance_placeholder,
@@ -539,60 +505,40 @@ history = st.Page(
 about = st.Page(
     about_page,
     title="About RiceGuard",
-    icon="ℹ️"
-)
+    icon="ℹ️")
 
 pages = {
     "MAIN MENU": [dashboard, classification],
     "MODEL ANALYSIS": [comparison, confusion_matrix, performance],
     "PREDICTION": [history],
-    "INFORMATION": [about]
-}
-
+    "INFORMATION": [about]}
 pg = st.navigation(pages)
-
 
 # ==========================================
 # SIDEBAR BRANDING
 # ==========================================
-
 with st.sidebar:
-    
     st.divider()
-
     st.markdown("### 🌱 About RiceGuard")
     st.caption(
         "An intelligent system for rice leaf disease classification "
-        "using Deep Learning."
-    )
+        "using Deep Learning.")
 
     st.divider()
-
     st.markdown("**DISEASE CLASSES**")
     st.caption("🦠 Bacterial Leaf Blight")
     st.caption("🍂 Brown Spot")
     st.caption("🌿 Leaf Blast")
-
     st.divider()
-
     st.caption("RiceGuard v1.0")
-
-
-
 
 # ==========================================
 # RUN SELECTED PAGE
 # ==========================================
-
 pg.run()
-
 
 # ==========================================
 # FOOTER
 # ==========================================
-
 st.divider()
-
-st.caption(
-    "🌿 RiceGuard | Rice Leaf Disease Classification | CNN vs MobileNetV2"
-)
+st.caption("🌿 RiceGuard | Rice Leaf Disease Classification | CNN vs MobileNetV2")
